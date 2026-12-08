@@ -102,15 +102,19 @@ window.CATEGORIAS_2026 = [
     { cat: "Ragebaiter do ano" },
   ]},
   { grupo: "Da noite", itens: [
-    { cat: "Voto burro da noite", desc: "decidido ao vivo, na hora da votação" },
-    { cat: "Charrada do ano",     desc: "o rolê/história do ano", tipo: "texto" },
-    { cat: "Palavra do ano",      desc: "em 2025 foi Calhorda", tipo: "texto" },
+    { cat: "Voto burro da noite" },
+    { cat: "Charrada do ano", tipo: "texto" },
+    { cat: "Palavra do ano", tipo: "texto" },
   ]},
 ];
 
 // ===== Mídia =====
 window.MIDIA = {
-  video: "assets/video/retrospectiva-2026.mp4",   // retrospectiva 2026 (Open Your Eyes - Snow Patrol)
+  // retrospectiva 2026: fica bloqueada até o evento (qualquer senha dá erro).
+  // depois do evento: bloqueado: false e youtube: "<id do vídeo>" (ou video: "assets/video/....mp4")
+  bloqueado: true,
+  youtube: null,
+  video: null,
   capaVideo: "assets/video/capa.jpg",
   fotos: [...Array(84)].map((_, i) => `assets/galeria/2026/foto-${String(i + 1).padStart(2, "0")}.jpg`),  // galeria 2026
   antigas: [...Array(50)].map((_, i) => `assets/galeria/antigas/foto-${String(i + 1).padStart(2, "0")}.jpg`),

@@ -192,12 +192,55 @@ if (pagina === "quiz") {
 
 // ---------- RETROSPECTIVA ----------
 if (pagina === "retrospectiva") {
-  $("#video").innerHTML = MIDIA.video
-    ? `<video src="${MIDIA.video}"${MIDIA.capaVideo ? ` poster="${MIDIA.capaVideo}"` : ""} controls playsinline preload="metadata"></video>`
-    : `<p>O vídeo da retrospectiva 2026 será publicado aqui depois do evento.</p>`;
+  const travado = !!MIDIA.bloqueado;
+  const cadeado = `<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
 
+  // pop-up de senha (nenhuma senha funciona antes do evento)
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="modal" id="senha" role="dialog" aria-modal="true" aria-labelledby="senha-titulo">
+      <form class="modal-box">
+        <button type="button" class="modal-x" aria-label="Fechar">✕</button>
+        <div class="modal-icone">${cadeado}</div>
+        <h3 id="senha-titulo">Retrospectiva 2026</h3>
+        <p class="muted">Digite a senha para desbloquear.</p>
+        <input type="password" placeholder="Senha" autocomplete="off" required>
+        <button class="btn" type="submit">Desbloquear</button>
+        <p class="modal-erro" aria-live="polite"></p>
+      </form>
+    </div>`);
+  const modal = $("#senha"), form = $("form", modal), campo = $("input", modal), erro = $(".modal-erro", modal);
+  const abrirSenha = () => { erro.innerHTML = ""; campo.value = ""; modal.classList.add("open"); setTimeout(() => campo.focus(), 50); };
+  const fecharSenha = () => modal.classList.remove("open");
+  $(".modal-x", modal).onclick = fecharSenha;
+  modal.addEventListener("click", e => { if (e.target === modal) fecharSenha(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") fecharSenha(); });
+  form.onsubmit = e => {
+    e.preventDefault();
+    const box = $(".modal-box", modal);
+    box.classList.remove("tremer"); void box.offsetWidth; box.classList.add("tremer");
+    erro.innerHTML = "<b>Senha incorreta.</b><br>A retrospectiva só passa ao vivo, no dia 13/12, para quem estiver no evento.";
+    campo.value = ""; campo.focus();
+  };
+
+  // vídeo
+  if (travado) {
+    $("#video").classList.add("travado");
+    $("#video").innerHTML = `
+      ${MIDIA.capaVideo ? `<img src="${MIDIA.capaVideo}" alt="">` : ""}
+      <button class="trava" type="button">${cadeado}<strong>Bloqueado até o evento</strong><span>Clique para desbloquear</span></button>`;
+    $("#video .trava").onclick = abrirSenha;
+  } else if (MIDIA.youtube) {
+    $("#video").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${MIDIA.youtube}" title="Retrospectiva 2026" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  } else if (MIDIA.video) {
+    $("#video").innerHTML = `<video src="${MIDIA.video}"${MIDIA.capaVideo ? ` poster="${MIDIA.capaVideo}"` : ""} controls playsinline preload="metadata"></video>`;
+  } else {
+    $("#video").innerHTML = `<p>O vídeo da retrospectiva 2026 será publicado aqui depois do evento.</p>`;
+  }
+
+  // fotos: 2026 também fica bloqueada até o evento
   const conjuntos = { "2026": MIDIA.fotos, anteriores: MIDIA.antigas };
   function galeria(k) {
+    if (k === "2026" && travado) return abrirSenha();
     const lista = conjuntos[k];
     $("#gallery").innerHTML = lista.length
       ? lista.map((src, i) => `<img src="${src}" alt="" loading="lazy" data-i="${i}">`).join("")
@@ -205,7 +248,7 @@ if (pagina === "retrospectiva") {
     $$("#gallery img").forEach(img => img.onclick = () => abrirFoto(lista, +img.dataset.i));
     $$(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.k === k));
   }
-  $(".tabs").innerHTML = `<button data-k="2026">2026 (${MIDIA.fotos.length})</button><button data-k="anteriores">Anteriores (${MIDIA.antigas.length})</button>`;
+  $(".tabs").innerHTML = `<button data-k="2026"${travado ? ' class="locked"' : ""}>2026 ${travado ? "· bloqueado" : `(${MIDIA.fotos.length})`}</button><button data-k="anteriores">Anteriores (${MIDIA.antigas.length})</button>`;
   $(".tabs").onclick = e => { const b = e.target.closest("button"); if (b) galeria(b.dataset.k); };
-  galeria(MIDIA.fotos.length ? "2026" : "anteriores");
+  galeria(travado || !MIDIA.fotos.length ? "anteriores" : "2026");
 }
