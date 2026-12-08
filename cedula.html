@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Votação · Guga Awards 2026</title>
+<style>
+@page{size:A4 landscape;margin:9mm 10mm}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:Arial,Helvetica,sans-serif;color:#111;background:#888}
+.sheet{width:277mm;height:192mm;background:#fff;margin:10mm auto;display:flex;flex-direction:column;overflow:hidden}
+@media print{body{background:#fff}.sheet{margin:0;break-after:page}.sheet:last-child{break-after:auto}}
+
+.head{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:2mm;border-bottom:.4mm solid #111}
+.head h1{font-size:6mm;line-height:1.1}
+.head p{font-size:3mm;color:#444;margin-top:.8mm}
+.head .pg{font-size:3mm;text-align:right;line-height:1.6}
+
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:2.5mm}
+col.c-cat{width:58mm} col.c-win{width:30mm}
+th,td{border:.2mm solid #555}
+thead th{height:18mm;vertical-align:bottom;padding:1mm 0;font-size:3.2mm;font-weight:bold}
+thead th.m span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+thead th.lbl{text-align:left;padding:1.5mm 2mm}
+tr.grp td{background:#e6e6e6;font-size:2.9mm;font-weight:bold;text-transform:uppercase;letter-spacing:.05em;padding:.8mm 2mm}
+tbody td{height:8.2mm}
+td.cat{padding:.6mm 2mm;line-height:1.1;font-size:3.4mm}
+td.cat small{display:block;font-size:2.3mm;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.cat em{font-style:normal;color:#888;margin-right:1.2mm;font-size:2.8mm}
+tr.main td{height:10mm}
+tr.main td.cat{font-weight:bold;font-size:3.8mm}
+tr.txt td{height:11mm}
+
+.foot{margin-top:auto;display:flex;justify-content:space-between;font-size:2.7mm;color:#444;padding-top:2mm}
+.closing{display:grid;grid-template-columns:1.4fr 1fr;gap:6mm;margin-top:3mm;flex:1;min-height:0}
+.box{border:.2mm solid #555;padding:2mm 2.5mm;display:flex;flex-direction:column}
+.box h4{font-size:3mm;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1mm}
+.box .lines{flex:1;background:repeating-linear-gradient(to bottom,transparent 0 6.6mm,#bbb 6.6mm 6.85mm)}
+.sign{display:flex;flex-direction:column;justify-content:flex-end;flex:1}
+.sign div{border-top:.2mm solid #111;padding-top:.8mm;font-size:2.7mm}
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script src="data.js"></script>
+<script>
+const P1 = ["Principais", "Clássicas", "Secundárias"], P2 = ["Novas de 2026", "Da noite"];
+const total = 2;
+const head = n => `
+  <div class="head">
+    <div><h1>Guga Awards 2026 · Votação</h1><p>4ª edição · 13/12/2026 · Rua Torrinha, 220</p></div>
+    <div class="pg">Folha ${n} de ${total}</div>
+  </div>`;
+const thead = () => `
+  <colgroup><col class="c-cat">${MEMBROS.map(() => "<col>").join("")}<col class="c-win"></colgroup>
+  <thead><tr><th class="lbl">Categoria</th>${MEMBROS.map(m => `<th class="m"><span>${m.curto}</span></th>`).join("")}<th class="lbl">Vencedor</th></tr></thead>`;
+let n = 0;
+const rows = grupos => grupos.map(nome => {
+  const g = CATEGORIAS_2026.find(x => x.grupo === nome);
+  return `<tr class="grp"><td colspan="${MEMBROS.length + 2}">${g.grupo}</td></tr>` + g.itens.map(c => {
+    const cell = `<td class="cat"><em>${String(++n).padStart(2, "0")}</em>${c.cat}${c.desc ? `<small>${c.desc}</small>` : ""}</td>`;
+    if (c.tipo === "texto") return `<tr class="txt">${cell}<td colspan="${MEMBROS.length + 1}"></td></tr>`;
+    return `<tr class="${g.grupo === "Principais" ? "main" : ""}">${cell}${MEMBROS.map(() => "<td></td>").join("")}<td></td></tr>`;
+  }).join("");
+}).join("");
+const foot = pg => `<div class="foot"><span>Marque um risco por voto.</span><span>Folha ${pg}/${total}</span></div>`;
+
+document.getElementById("out").innerHTML = `
+  <section class="sheet">${head(1)}<table>${thead()}<tbody>${rows(P1)}</tbody></table>${foot(1)}</section>
+  <section class="sheet">${head(2)}<table>${thead()}<tbody>${rows(P2)}</tbody></table>
+    <div class="closing">
+      <div class="box"><h4>Observações</h4><div class="lines"></div></div>
+      <div class="box"><h4>Responsável pela apuração</h4><div class="sign"><div>Nome e assinatura</div></div></div>
+    </div>
+    ${foot(2)}</section>`;
+</script>
+</body>
+</html>
